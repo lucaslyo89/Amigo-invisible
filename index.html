@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Amigo Invisible — Sorteo Secreto</title>
+  <meta name="robots" content="noindex" />
+  <style>
+    :root {
+      --bg: #0f1219;
+      --card: #181d29;
+      --card-2: #202738;
+      --text: #f3f5f9;
+      --muted: #9aa4b8;
+      --accent: #ff5a5f;
+      --accent-2: #ffb703;
+      --ok: #2ec4b6;
+      --border: rgba(255, 255, 255, 0.09);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1b2234 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 64px;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(255, 90, 95, 0.16);
+      color: #ff8a8e;
+      border: 1px solid rgba(255, 90, 95, 0.35);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.7rem, 4vw, 2.4rem);
+      line-height: 1.15;
+    }
+
+    h2 {
+      margin: 0 0 8px;
+      font-size: 1.35rem;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      background: var(--card);
+      padding: 6px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 12px 14px;
+      border-radius: 13px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(255, 90, 95, 0.28);
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.3);
+    }
+
+    .status-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(46, 196, 182, 0.12);
+      border: 1px solid rgba(46, 196, 182, 0.35);
+      color: #9ff5ec;
+      border-radius: 14px;
+      padding: 11px 14px;
+      font-size: 0.9rem;
+      line-height: 1.4;
+      margin-bottom: 16px;
+    }
+
+    .status-banner strong { color: #d4fffa; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      text-decoration: none;
+    }
+
+    .btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .btn-ok {
+      background: rgba(46, 196, 182, 0.16);
+      border-color: rgba(46, 196, 182, 0.4);
+      color: #6ef2e5;
+    }
+
+    .btn-lg {
+      padding: 14px 22px;
+      font-size: 1rem;
+      border-radius: 14px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .grid-players {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 14px;
+    }
+
+    .player-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.2s ease;
+      position: relative;
+    }
+
+    .player-card:hover:not(.locked) {
+      border-color: var(--accent-2);
+      transform: translateY(-2px);
+    }
+
+    .player-card.locked {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
+
+    .avatar {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center;
+      border: 3px solid rgba(255, 255, 255, 0.18);
+      margin: 0 auto 10px;
+      display: block;
+      background: #2b344b;
+    }
+
+    .avatar-fallback {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      margin: 0 auto 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.4rem;
+      color: #fff;
+      background: linear-gradient(135deg, #ff5a5f, #ffb703);
+      border: 3px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .player-name {
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+
+    .player-status {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .reveal-box {
+      text-align: center;
+      padding: 12px 6px;
+    }
+
+    .reveal-target {
+      margin: 18px auto 22px;
+      background: var(--card-2);
+      border: 1px solid rgba(255, 183, 3, 0.35);
+      border-radius: 20px;
+      padding: 22px 16px;
+      max-width: 340px;
+    }
+
+    .reveal-target .avatar,
+    .reveal-target .avatar-fallback {
+      width: 112px;
+      height: 112px;
+      font-size: 2rem;
+      border-color: var(--accent-2);
+    }
+
+    .giver-avatar .avatar,
+    .giver-avatar .avatar-fallback {
+      width: 96px;
+      height: 96px;
+      font-size: 1.8rem;
+    }
+
+    .target-label {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+    }
+
+    .target-name {
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: var(--accent-2);
+    }
+
+    .wa-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .wa-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 12px 14px;
+    }
+
+    .wa-person {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .wa-person .avatar,
+    .wa-person .avatar-fallback {
+      width: 48px;
+      height: 48px;
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .wa-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .secret-view {
+      text-align: center;
+      padding: 16px 8px;
+    }
+
+    .hint {
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111622;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      z-index: 999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .toast.show { opacity: 1; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">SORTEO EN ANILLO · SIN REPETICIONES</div>
+      <h1>🎁 Amigo Invisible</h1>
+      <p class="subtitle">Lucas, Ceci, Jaqui, Henry y Silvia — nadie se toca a sí mismo ni se repite.</p>
+    </header>
+
+    <div id="secretModePanel" class="panel hidden"></div>
+
+    <div id="mainApp">
+      <div class="tabs">
+        <button class="tab-btn active" id="tabLocal" onclick="switchTab('local')">📱 Un Celular (Presencial)</button>
+        <button class="tab-btn" id="tabWa" onclick="switchTab('wa')">💬 A Distancia (WhatsApp)</button>
+      </div>
+
+      <div class="status-banner" id="statusBanner"></div>
+
+      <div id="localPanel" class="panel">
+        <div class="toolbar">
+          <div class="hint" id="localCounter">Tocá tu foto para ver a quién le regalás.</div>
+          <button class="btn" onclick="reshuffleAll()">🔀 Nuevo sorteo</button>
+        </div>
+        <div id="localSelectionView">
+          <div class="grid-players" id="playersGrid"></div>
+        </div>
+        <div id="localConfirmView" class="reveal-box hidden"></div>
+        <div id="localResultView" class="reveal-box hidden"></div>
+      </div>
+
+      <div id="waPanel" class="panel hidden">
+        <div class="toolbar">
+          <div class="hint">
+            Cada enlace lleva el resultado codificado para esa persona. Mandale a cada uno <strong>solo su link</strong>.
+            <br />No toques "Nuevo sorteo" después de mandar los links: invalidaría los que ya enviaste.
+          </div>
+          <button class="btn" onclick="reshuffleAll()">🔀 Nuevo sorteo</button>
+        </div>
+        <div class="wa-list" id="waList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const PARTICIPANTS = [
+      { id: "silvia", name: "Silvia", photo: "1797302125489.jpeg" },
+      { id: "jaqui",  name: "Jaqui",  photo: "1000595719.jpg" },
+      { id: "henry",  name: "Henry",  photo: "1000595718.jpg" },
+      { id: "ceci",   name: "Ceci",   photo: "1000574960.jpg" },
+      { id: "lucas",  name: "Lucas",  photo: "1000416995.jpg" }
+    ];
+
+    const STORAGE_KEY = "amigo_invisible_lucaslyo_v2";
+    let state = null;
+    state = loadOrCreateState();
+
+    function getInitials(name) {
+      return name.trim().slice(0, 2).toUpperCase();
+    }
+
+    function avatarHtml(person, extraClass = "") {
+      const initials = getInitials(person.name);
+      return `
+        <img
+          src="${person.photo}"
+          alt="${person.name}"
+          class="avatar ${extraClass}"
+          onerror="this.outerHTML='<div class=\\'avatar-fallback ${extraClass}\\'>${initials}</div>'"
+        />
+      `;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function createDerangementCycle(list) {
+      const arr = [...list];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      const map = {};
+      for (let i = 0; i < arr.length; i++) {
+        const giver = arr[i];
+        const receiver = arr[(i + 1) % arr.length];
+        map[giver.id] = receiver.id;
+      }
+      return map;
+    }
+
+    function loadOrCreateState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.assignments && parsed.seen) return parsed;
+        }
+      } catch (_) {}
+      const fresh = {
+        assignments: createDerangementCycle(PARTICIPANTS),
+        seen: {}
+      };
+      saveState(fresh);
+      return fresh;
+    }
+
+    function saveState(next = state) {
+      state = next;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (_) {}
+    }
+
+    function reshuffleAll() {
+      if (!confirm("¿Querés hacer un sorteo nuevo? Esto reinicia las asignaciones anteriores.")) return;
+      saveState({
+        assignments: createDerangementCycle(PARTICIPANTS),
+        seen: {}
+      });
+      backToSelection();
+      renderAll();
+      showToast("Nuevo sorteo generado");
+    }
+
+    function switchTab(tab) {
+      document.getElementById("tabLocal").classList.toggle("active", tab === "local");
+      document.getElementById("tabWa").classList.toggle("active", tab === "wa");
+      document.getElementById("localPanel").classList.toggle("hidden", tab !== "local");
+      document.getElementById("waPanel").classList.toggle("hidden", tab !== "wa");
+    }
+
+    function getPersonById(id) {
+      return PARTICIPANTS.find((p) => p.id === id);
+    }
+
+    /* ---------- Estado general: todos asignados ---------- */
+
+    function isFullyAssigned(assignments) {
+      const ids = PARTICIPANTS.map((p) => p.id);
+      const receivers = ids.map((id) => assignments[id]);
+      return (
+        receivers.every((r) => r && ids.includes(r)) &&
+        new Set(receivers).size === ids.length &&
+        ids.every((id) => assignments[id] !== id)
+      );
+    }
+
+    function renderStatusBanner() {
+      const el = document.getElementById("statusBanner");
+      const total = PARTICIPANTS.length;
+      if (isFullyAssigned(state.assignments)) {
+        el.innerHTML = `✅ <span><strong>Sorteo listo:</strong> los ${total} ya tienen su amigo invisible asignado. Nadie se tocó a sí mismo y nadie se repite.</span>`;
+      } else {
+        el.innerHTML = `⚠️ <span>El sorteo no está completo. Tocá "Nuevo sorteo".</span>`;
+      }
+    }
+
+    /* ---------- Modo presencial (un celular) ---------- */
+
+    function renderLocalGrid() {
+      const grid = document.getElementById("playersGrid");
+      const seenCount = Object.keys(state.seen).length;
+      document.getElementById("localCounter").textContent =
+        `Vistos: ${seenCount} de ${PARTICIPANTS.length}. Tocá tu nombre para empezar.`;
+
+      grid.innerHTML = PARTICIPANTS.map((p) => {
+        const isSeen = Boolean(state.seen[p.id]);
+        return `
+          <div class="player-card ${isSeen ? "locked" : ""}" onclick="${isSeen ? "" : `openConfirm('${p.id}')`}">
+            ${avatarHtml(p)}
+            <div class="player-name">${p.name}</div>
+            <div class="player-status">${isSeen ? "🔒 Ya visto y bloqueado" : "Tocar para ver"}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openConfirm(giverId) {
+      const giver = getPersonById(giverId);
+      if (!giver || state.seen[giverId]) return;
+      const view = document.getElementById("localConfirmView");
+      view.innerHTML = `
+        <div class="giver-avatar">${avatarHtml(giver)}</div>
+        <h2>¿Sos ${giver.name}?</h2>
+        <p class="hint">Asegurate de que nadie más esté mirando la pantalla.<br />Vas a poder verlo una sola vez.</p>
+        <div class="btn-row">
+          <button class="btn" onclick="backToSelection()">← No, volver</button>
+          <button class="btn btn-primary btn-lg" onclick="revealLocal('${giver.id}')">Sí, soy ${giver.name} 👀</button>
+        </div>
+      `;
+      document.getElementById("localSelectionView").classList.add("hidden");
+      document.getElementById("localResultView").classList.add("hidden");
+      view.classList.remove("hidden");
+    }
+
+    function revealLocal(giverId) {
+      const giver = getPersonById(giverId);
+      const receiver = getPersonById(state.assignments[giverId]);
+      if (!giver || !receiver) return;
+
+      state.seen[giverId] = true;
+      saveState();
+
+      const view = document.getElementById("localResultView");
+      view.innerHTML = `
+        <div class="target-label">${giver.name}, te toca regalarle a…</div>
+        <div class="reveal-target">
+          ${avatarHtml(receiver)}
+          <div class="target-name">${receiver.name}</div>
+        </div>
+        <p class="hint">Memorizalo y tocá el botón para ocultarlo antes de pasar el celular.</p>
+        <div class="btn-row">
+          <button class="btn btn-ok btn-lg" onclick="backToSelection()">✔ Listo, ocultar</button>
+        </div>
+      `;
+      document.getElementById("localConfirmView").classList.add("hidden");
+      view.classList.remove("hidden");
+    }
+
+    function backToSelection() {
+      document.getElementById("localConfirmView").classList.add("hidden");
+      document.getElementById("localResultView").classList.add("hidden");
+      document.getElementById("localConfirmView").innerHTML = "";
+      document.getElementById("localResultView").innerHTML = "";
+      document.getElementById("localSelectionView").classList.remove("hidden");
+      renderLocalGrid();
+      const seenCount = Object.keys(state.seen).length;
+      if (seenCount === PARTICIPANTS.length) {
+        showToast("🎉 Todos vieron su amigo invisible");
+      }
+    }
+
+    /* ---------- Modo a distancia (WhatsApp) ---------- */
+
+    function getBaseUrl() {
+      return location.origin + location.pathname;
+    }
+
+    function encodeSecret(giverId, receiverId) {
+      const payload = JSON.stringify({ g: giverId, r: receiverId, v: 1 });
+      return btoa(unescape(encodeURIComponent(payload)))
+        .replace(/=+$/, "")
+        .split("").reverse().join("")
+        .replace(/\+/g, "-").replace(/\//g, "_");
+    }
+
+    function decodeSecret(code) {
+      try {
+        let s = code.replace(/-/g, "+").replace(/_/g, "/").split("").reverse().join("");
+        while (s.length % 4) s += "=";
+        const json = decodeURIComponent(escape(atob(s)));
+        const data = JSON.parse(json);
+        if (getPersonById(data.g) && getPersonById(data.r) && data.g !== data.r) return data;
+      } catch (_) {}
+      return null;
+    }
+
+    function personalLink(giverId) {
+      return `${getBaseUrl()}?s=${encodeSecret(giverId, state.assignments[giverId])}`;
+    }
+
+    function whatsappText(person) {
+      return `🎁 *Amigo Invisible*\n\nHola ${person.name}! Este es tu link secreto para ver a quién le regalás. Es solo para vos, no lo compartas 🤫\n\n${personalLink(person.id)}`;
+    }
+
+    function renderWaList() {
+      const list = document.getElementById("waList");
+      list.innerHTML = PARTICIPANTS.map((p) => `
+        <div class="wa-row">
+          <div class="wa-person">
+            ${avatarHtml(p)}
+            <div>
+              <div class="player-name">${p.name}</div>
+              <div class="player-status">✅ Amigo asignado · link listo</div>
+            </div>
+          </div>
+          <div class="wa-actions">
+            <button class="btn" onclick="copyLink('${p.id}')">🔗 Copiar link</button>
+            <a class="btn btn-ok" target="_blank" rel="noopener"
+               href="https://wa.me/?text=${encodeURIComponent(whatsappText(p))}">💬 WhatsApp</a>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function copyLink(giverId) {
+      const person = getPersonById(giverId);
+      const text = personalLink(giverId);
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch (_) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      }
+      showToast(`Link de ${person.name} copiado`);
+    }
+
+    /* ---------- Vista secreta (al abrir un link individual) ---------- */
+
+    function renderSecretMode(data) {
+      const giver = getPersonById(data.g);
+      const panel = document.getElementById("secretModePanel");
+      document.getElementById("mainApp").classList.add("hidden");
+      panel.classList.remove("hidden");
+      panel.innerHTML = `
+        <div class="secret-view">
+          <div class="status-banner" style="justify-content:center;text-align:left;">
+            ✅ <span><strong>Sorteo listo:</strong> los ${PARTICIPANTS.length} ya tienen su amigo invisible asignado.</span>
+          </div>
+          <div class="giver-avatar">${avatarHtml(giver)}</div>
+          <h2>Hola, ${giver.name} 👋</h2>
+          <p class="hint">Este link es solo tuyo. Cuando estés listo/a y nadie esté mirando, tocá el botón.</p>
+          <div class="btn-row">
+            <button class="btn btn-primary btn-lg" onclick="revealSecret()">🎁 Ver a quién le regalo</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function revealSecret() {
+      const data = window._secretData;
+      const giver = getPersonById(data.g);
+      const receiver = getPersonById(data.r);
+      document.getElementById("secretModePanel").innerHTML = `
+        <div class="secret-view">
+          <div class="target-label">${giver.name}, te toca regalarle a…</div>
+          <div class="reveal-target">
+            ${avatarHtml(receiver)}
+            <div class="target-name">${receiver.name}</div>
+          </div>
+          <p class="hint">¡Shhh! Que no se entere nadie 🤫<br />Podés volver a abrir este link cuando quieras.</p>
+        </div>
+      `;
+    }
+
+    /* ---------- Init ---------- */
+
+    function renderAll() {
+      renderStatusBanner();
+      renderLocalGrid();
+      renderWaList();
+    }
+
+    (function init() {
+      const code = new URLSearchParams(location.search).get("s");
+      if (code) {
+        const data = decodeSecret(code);
+        if (data) {
+          window._secretData = data;
+          renderSecretMode(data);
+          return;
+        }
+        showToast("El link no es válido");
+      }
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
